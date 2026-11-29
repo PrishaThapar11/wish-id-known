@@ -28,3 +28,12 @@ export function mask(text) {
   });
   return { text: out, found, total: Object.values(found).reduce((a, b) => a + b, 0) };
 }
+
+// Office addresses are swapped for a plain word before the model sees them, then swapped back.
+// A small model sometimes rewrites an address (we saw "[EMAIL]@halden.edu"), so it never gets to touch one.
+export function protectMails(text) {
+  const list = [];
+  const out = String(text).replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, (m) => { if (!isOfficeMail(m)) return m; list.push(m); return `OFFICEMAIL${list.length}`; });
+  const restore = (t) => String(t).replace(/OFFICEMAIL(\d+)/g, (x, n) => list[n - 1] || '');
+  return { text: out, restore };
+}

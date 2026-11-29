@@ -1,4 +1,4 @@
-import { mask } from './shield.js';
+import { mask, protectMails } from './shield.js';
 import assert from 'node:assert';
 const r = mask('Mail rahul.k@halden.edu or call 98765 43210, reg 23BCE1234. Dr Mehra said ask Warden Iyer. pay orbit@okhdfcbank.');
 assert(!/rahul|98765|23BCE|Mehra|Iyer|orbit@/.test(r.text), r.text);
@@ -8,4 +8,7 @@ assert(!/Aisha|Rohan|214|98765/.test(a.text), a.text);
 assert(/roommate/.test(a.text) && /[Ff]riend/.test(a.text), 'roles are kept');
 const e = mask('Write to fees.office@halden.edu, not rahul.k@halden.edu or me@gmail.com or warden.iyer@halden.edu.');
 assert(/fees\.office@halden\.edu/.test(e.text) && !/rahul|gmail|iyer/.test(e.text), e.text);
+const pm = protectMails('Mail fees.office@halden.edu or rahul.k@halden.edu about the refund.');
+assert(/OFFICEMAIL1/.test(pm.text) && /rahul\.k@halden\.edu/.test(pm.text), pm.text);
+assert(pm.restore('Send it to OFFICEMAIL1.') === 'Send it to fees.office@halden.edu.', 'office mail comes back intact');
 console.log('shield ok:', r.text);

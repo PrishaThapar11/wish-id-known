@@ -1,4 +1,4 @@
-import { mask } from './shield.js';
+import { mask, protectMails } from './shield.js';
 import { nanoStatus, extractTip } from './nano.js';
 import { saveTip, loadConfig } from './firebase.js';
 import { refreshPool } from './pool.js';
@@ -63,7 +63,9 @@ $('#go').onclick = async () => {
   let note = 'Fill in the tip yourself. Your original text has not been kept or sent anywhere.';
   try {
     if ((await nanoStatus()) === 'unavailable') throw new Error('unavailable');
-    fields = await extractTip(m.text);
+    const pm = protectMails(m.text);
+    fields = await extractTip(pm.text);
+    fields.claim = pm.restore(fields.claim); fields.detail = pm.restore(fields.detail);
     if (overlap(`${fields.claim} ${fields.detail}`, m.text) < 0.45) {
       fields = { ...fields, claim: '', detail: '' };
       note = 'The on-device model wrote something that doesn’t match your story, so it was discarded. Write the tip yourself below.';
